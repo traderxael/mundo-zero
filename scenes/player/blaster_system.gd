@@ -273,7 +273,6 @@ func _spawn_tracer(from_pos: Vector3, to_pos: Vector3, headshot: bool) -> void:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
-	mi.global_position = mid
 	# Orientar el cilindro (eje Y) hacia la dirección del disparo
 	var dir: Vector3 = (to_pos - from_pos).normalized()
 	var up_ref: Vector3 = Vector3.UP
@@ -281,8 +280,8 @@ func _spawn_tracer(from_pos: Vector3, to_pos: Vector3, headshot: bool) -> void:
 		up_ref = Vector3.RIGHT
 	var x_axis: Vector3 = up_ref.cross(dir).normalized()
 	var z_axis: Vector3 = dir.cross(x_axis).normalized()
-	mi.global_transform = Transform3D(Basis(x_axis, dir, z_axis), mid)
 	scene.add_child(mi)
+	mi.global_transform = Transform3D(Basis(x_axis, dir, z_axis), mid)
 	var tween: Tween = mi.create_tween()
 	tween.tween_property(mat, "albedo_color:a", 0.0, 0.09)
 	tween.tween_callback(mi.queue_free)
@@ -307,8 +306,8 @@ func _spawn_impact(at: Vector3, headshot: bool) -> void:
 	var mi: MeshInstance3D = MeshInstance3D.new()
 	mi.mesh = mesh
 	mi.material_override = mat
-	mi.global_position = at
 	scene.add_child(mi)
+	mi.global_position = at
 	var tween: Tween = mi.create_tween()
 	tween.tween_property(mi, "scale", Vector3.ONE * 2.2, 0.10)
 	tween.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.14)
@@ -328,8 +327,8 @@ func _spawn_damage_number(at: Vector3, dmg: float, headshot: bool) -> void:
 	label.outline_modulate = Color(0.05, 0.05, 0.05, 0.95)
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.no_depth_test = true
-	label.global_position = at + Vector3(_rng.randf_range(-0.15, 0.15), 0.35, 0)
 	scene.add_child(label)
+	label.global_position = at + Vector3(_rng.randf_range(-0.15, 0.15), 0.35, 0)
 	var start_y: float = label.global_position.y
 	var tween: Tween = label.create_tween()
 	tween.tween_property(label, "global_position:y", start_y + 0.9, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

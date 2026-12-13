@@ -195,7 +195,7 @@ func _make_terrain_shader_material() -> ShaderMaterial:
 	for key: String in sets.keys():
 		var base: String = sets[key]
 		var diff: Texture2D = load(tex_dir + base + "_diff.jpg") as Texture2D
-		var norm: Texture2D = load(tex_dir + base + "_nor.exr") as Texture2D
+		var norm: Texture2D = load(tex_dir + base + "_nor.png") as Texture2D
 		var rough: Texture2D = load(tex_dir + base + "_rough.jpg") as Texture2D
 		if diff != null:
 			sm.set_shader_parameter("tex_" + key, diff)

@@ -118,7 +118,7 @@ func _update_boss_ref() -> void:
 	_boss_ref = null
 	for body: Node in get_tree().get_nodes_in_group("enemies"):
 		var enemy: Node = body
-		if String(enemy.get("kind")) == "long":
+		if str(enemy.get("kind")) == "long":
 			_boss_ref = enemy
 			break
 

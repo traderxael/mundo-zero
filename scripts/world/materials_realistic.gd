@@ -13,15 +13,16 @@ static func _load_tex(filename: String) -> Texture2D:
 	var path: String = _tex_dir + filename
 	var tex: Texture2D = null
 	if ResourceLoader.exists(path):
-		# Forzar importación si el editor aún no la procesó (headless sin editor:
-		# load de imagen cruda como fallback vía Image cuando no hay .import)
 		tex = load(path) as Texture2D
-		if tex == null:
-			# Fallback: cargar imagen directamente del archivo
+		if tex == null and not path.ends_with(".exr"):
+			# Fallback SOLO para JPG/PNG (Image.load no soporta EXR/DDS):
+			# cargar imagen directamente del archivo si aún falta el .import.
 			var img: Image = Image.new()
 			var err: int = img.load(path)
 			if err == OK:
 				tex = ImageTexture.create_from_image(img)
+		# Si es EXR y todavía no importó, devuelve null sin spam de errores:
+		# el material simplemente queda sin normal map hasta el próximo arranque.
 	_cache[filename] = tex
 	return tex
 
@@ -33,7 +34,7 @@ static func pbr(base_name: String, tint: Color = Color.WHITE, uv_scale: float = 
 		return _cache["mat_" + key] as StandardMaterial3D
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
 	var alb: Texture2D = _load_tex(base_name + "_diff.jpg")
-	var nor: Texture2D = _load_tex(base_name + "_nor.exr")
+	var nor: Texture2D = _load_tex(base_name + "_nor.png")
 	var rgh: Texture2D = _load_tex(base_name + "_rough.jpg")
 	if alb != null:
 		mat.albedo_texture = alb

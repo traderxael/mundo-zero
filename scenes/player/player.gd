@@ -535,6 +535,7 @@ func _try_harvest_melee(origin: Vector3, facing: Vector3, damage: float) -> bool
 func _spawn_slash_effect(at: Vector3, facing: Vector3) -> void:
 	var holder: Node3D = Node3D.new()
 	holder.name = "SlashEffect"
+	get_tree().current_scene.add_child(holder)
 	holder.global_position = at
 	holder.rotation.y = atan2(facing.x, facing.z)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
@@ -552,7 +553,6 @@ func _spawn_slash_effect(at: Vector3, facing: Vector3) -> void:
 	mi.rotation_degrees = Vector3(0, 0, -28)
 	holder.add_child(mi)
 	mi.scale = Vector3(0.4, 1.0, 1.0)
-	get_tree().current_scene.add_child(holder)
 	var tween: Tween = holder.create_tween()
 	tween.tween_property(mi, "scale", Vector3(1.3, 1.0, 1.0), 0.09)
 	tween.parallel().tween_property(mi, "rotation_degrees:z", -55.0, 0.14)
