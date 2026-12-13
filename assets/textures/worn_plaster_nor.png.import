@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bv7qw3l227cks"
-valid=false
+uid="uid://sncytmkudfal"
+path="res://.godot/imported/worn_plaster_nor.png-7affdede42bee6cb33afec31b31786c3.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/linen_nor.exr"
+source_file="res://assets/textures/worn_plaster_nor.png"
+dest_files=["res://.godot/imported/worn_plaster_nor.png-7affdede42bee6cb33afec31b31786c3.ctex"]
 
 [params]
 

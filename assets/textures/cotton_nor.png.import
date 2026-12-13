@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw27jqiwlui7l"
-valid=false
+uid="uid://dg557kqe7apar"
+path="res://.godot/imported/cotton_nor.png-95d2c8652a332668da5e2972e61aaa1b.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/snow_nor.exr"
+source_file="res://assets/textures/cotton_nor.png"
+dest_files=["res://.godot/imported/cotton_nor.png-95d2c8652a332668da5e2972e61aaa1b.ctex"]
 
 [params]
 

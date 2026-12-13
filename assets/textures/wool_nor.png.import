@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwht5s0u0fmex"
-valid=false
+uid="uid://f866p26s5uyt"
+path="res://.godot/imported/wool_nor.png-946b92e103dd1c2c3875902aaed4bca4.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/sand_nor.exr"
+source_file="res://assets/textures/wool_nor.png"
+dest_files=["res://.godot/imported/wool_nor.png-946b92e103dd1c2c3875902aaed4bca4.ctex"]
 
 [params]
 

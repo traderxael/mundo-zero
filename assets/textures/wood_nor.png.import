@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://wl1ohwx3xkm7"
-valid=false
+uid="uid://bh6nc4u4bs6tw"
+path="res://.godot/imported/wood_nor.png-2dd26f8ddc772706b90d15515b900fba.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/bark_willow_nor.exr"
+source_file="res://assets/textures/wood_nor.png"
+dest_files=["res://.godot/imported/wood_nor.png-2dd26f8ddc772706b90d15515b900fba.ctex"]
 
 [params]
 

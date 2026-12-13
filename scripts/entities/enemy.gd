@@ -73,6 +73,22 @@ var model_root: Node3D
 var hit_flash_meshes: Array = []
 var player_ref: Node3D
 
+# Optimización: nodos cacheados en _ready + sueño por distancia
+var _sleeping: bool = false
+var _sleep_check_t: float = 0.0
+var _cached_legs: Array = []
+var _cached_head: Node3D
+var _cached_tail: Node3D
+var _cached_ear_l: Node3D
+var _cached_ear_r: Node3D
+var _cached_jaw: Node3D
+var _cached_neck: Node3D
+var _cached_brazos: Array = []
+var _cached_piernas: Array = []
+
+const SLEEP_DIST: float = 55.0
+const SLEEP_CHECK_INTERVAL: float = 0.4
+
 
 func setup(p_kind: String, p_home: Vector3, p_patrol: float = 5.0) -> void:
 	kind = p_kind
@@ -97,6 +113,36 @@ func _ready() -> void:
 	_build_visuals()
 	_build_collision()
 	_patrol_target = home_position
+	_cache_animation_nodes()
+
+
+## Cachea referencias a patas/cabeza/etc. una sola vez (antes se buscaban
+## con get_node_or_null en cada frame de _animate: costo dominante del profiler).
+func _cache_animation_nodes() -> void:
+	_cached_legs.clear()
+	for i: int in 4:
+		var leg: Node3D = model_root.get_node_or_null("leg_%d" % i) as Node3D
+		if leg != null:
+			_cached_legs.append(leg)
+	_cached_head = model_root.get_node_or_null("head") as Node3D
+	_cached_tail = model_root.get_node_or_null("tail") as Node3D
+	_cached_neck = model_root.get_node_or_null("neck") as Node3D
+	if _cached_head != null:
+		_cached_ear_l = _cached_head.get_node_or_null("ear_l") as Node3D
+		_cached_ear_r = _cached_head.get_node_or_null("ear_r") as Node3D
+		_cached_jaw = _cached_head.get_node_or_null("jaw") as Node3D
+	_cached_brazos.clear()
+	_cached_piernas.clear()
+	for pname: String in ["brazo_izq", "brazo_der"]:
+		var b: Node3D = model_root.get_node_or_null(pname) as Node3D
+		if b != null:
+			_cached_brazos.append(b)
+	for pname2: String in ["pierna_izq", "pierna_der"]:
+		var p2: Node3D = model_root.get_node_or_null(pname2) as Node3D
+		if p2 != null:
+			_cached_piernas.append(p2)
+	# Jugador cacheado (evita get_nodes_in_group por frame)
+	_find_player()
 
 
 func _build_collision() -> void:
@@ -522,10 +568,20 @@ func _die(from_position: Vector3) -> void:
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
+	# --- Sueño por distancia: lejos del jugador, casi cero costo ---
+	_sleep_check_t -= delta
+	var player_cached: Node3D = player_ref if is_instance_valid(player_ref) else _find_player()
+	if player_cached != null and _sleep_check_t <= 0.0:
+		_sleep_check_t = SLEEP_CHECK_INTERVAL
+		var d_sleep: float = global_position.distance_to(player_cached.global_position)
+		_sleeping = d_sleep > SLEEP_DIST
+	if _sleeping:
+		velocity = Vector3.ZERO
+		return
 	_time += delta
 	if _attack_timer > 0.0:
 		_attack_timer -= delta
-	var player: Node3D = _find_player()
+	var player: Node3D = player_cached
 	var to_player: Vector3 = Vector3.ZERO
 	var dist_to_player: float = INF
 	if player != null:
@@ -622,94 +678,72 @@ func _animate_attack_lunge() -> void:
 
 
 func _animate(delta: float, moving: bool) -> void:
+	# Versión optimizada: todo desde caché, cero búsquedas por frame.
 	if kind == "lobo":
 		if moving:
 			_anim_phase += delta * 9.0
-			for i: int in 4:
-				var leg: Node3D = model_root.get_node_or_null("leg_%d" % i) as Node3D
-				if leg != null:
-					var ph: float = _anim_phase + (PI if i == 1 or i == 2 else 0.0)
-					leg.rotation.x = sin(ph) * 0.55
+			for i: int in _cached_legs.size():
+				var leg: Node3D = _cached_legs[i] as Node3D
+				var ph: float = _anim_phase + (PI if i == 1 or i == 2 else 0.0)
+				leg.rotation.x = sin(ph) * 0.55
 		else:
-			for i: int in 4:
-				var leg2: Node3D = model_root.get_node_or_null("leg_%d" % i) as Node3D
-				if leg2 != null:
-					leg2.rotation.x = lerpf(leg2.rotation.x, 0.0, delta * 8.0)
-		var head: Node3D = model_root.get_node_or_null("head") as Node3D
-		if head != null:
+			for lv: Variant in _cached_legs:
+				var leg2: Node3D = lv as Node3D
+				leg2.rotation.x = lerpf(leg2.rotation.x, 0.0, delta * 8.0)
+		if _cached_head != null:
 			if not moving:
-				head.position.y = 0.92 + sin(_time * 1.7) * 0.02
-				head.rotation.y = sin(_time * 0.6) * 0.12
-			# Orejas: escuchan al patrullar, se pegan al atacar
-			var ear_l: Node3D = head.get_node_or_null("ear_l") as Node3D
-			var ear_r: Node3D = head.get_node_or_null("ear_r") as Node3D
-			var ear_flat: float = 0.0
-			if _attack_timer > attack_cooldown * 0.55:
-				ear_flat = 1.0
+				_cached_head.position.y = 0.92 + sin(_time * 1.7) * 0.02
+				_cached_head.rotation.y = sin(_time * 0.6) * 0.12
+			var ear_flat: float = 1.0 if _attack_timer > attack_cooldown * 0.55 else 0.0
 			var ear_target_x: float = lerpf(-8.0, -52.0, ear_flat) + sin(_time * 3.1) * 3.0 * (1.0 - ear_flat)
-			if ear_l != null:
-				ear_l.rotation_degrees.x = ear_target_x
-			if ear_r != null:
-				ear_r.rotation_degrees.x = ear_target_x
-		# Cola: barrido lento al patrullar, bajo y rígido al cazar
-		var tail_w: Node3D = model_root.get_node_or_null("tail") as Node3D
-		if tail_w != null:
-			tail_w.rotation.y = sin(_time * 1.3) * (0.25 if moving else 0.12)
-			tail_w.rotation.x = lerpf(tail_w.rotation.x, 0.18 if _attack_timer > 0.0 else 0.0, delta * 4.0)
+			if _cached_ear_l != null:
+				_cached_ear_l.rotation_degrees.x = ear_target_x
+			if _cached_ear_r != null:
+				_cached_ear_r.rotation_degrees.x = ear_target_x
+		if _cached_tail != null:
+			_cached_tail.rotation.y = sin(_time * 1.3) * (0.25 if moving else 0.12)
+			_cached_tail.rotation.x = lerpf(_cached_tail.rotation.x, 0.18 if _attack_timer > 0.0 else 0.0, delta * 4.0)
 	elif kind == "golem":
 		if moving:
 			_anim_phase += delta * 3.2
 			var swing: float = sin(_anim_phase) * 0.35
-			var brazo_izq: Node3D = model_root.get_node_or_null("brazo_izq") as Node3D
-			var brazo_der: Node3D = model_root.get_node_or_null("brazo_der") as Node3D
-			var pierna_izq: Node3D = model_root.get_node_or_null("pierna_izq") as Node3D
-			var pierna_der: Node3D = model_root.get_node_or_null("pierna_der") as Node3D
-			if brazo_izq != null:
-				brazo_izq.rotation.x = -swing
-			if brazo_der != null:
-				brazo_der.rotation.x = swing
-			if pierna_izq != null:
-				pierna_izq.rotation.x = swing * 0.7
-			if pierna_der != null:
-				pierna_der.rotation.x = -swing * 0.7
+			if _cached_brazos.size() >= 2:
+				(_cached_brazos[0] as Node3D).rotation.x = -swing
+				(_cached_brazos[1] as Node3D).rotation.x = swing
+			if _cached_piernas.size() >= 2:
+				(_cached_piernas[0] as Node3D).rotation.x = swing * 0.7
+				(_cached_piernas[1] as Node3D).rotation.x = -swing * 0.7
 		else:
-			for pname: String in ["brazo_izq", "brazo_der", "pierna_izq", "pierna_der"]:
-				var part: Node3D = model_root.get_node_or_null(pname) as Node3D
-				if part != null:
-					part.rotation.x = lerpf(part.rotation.x, 0.0, delta * 5.0)
+			for bv: Variant in _cached_brazos:
+				var bp: Node3D = bv as Node3D
+				bp.rotation.x = lerpf(bp.rotation.x, 0.0, delta * 5.0)
+			for pv: Variant in _cached_piernas:
+				var pp: Node3D = pv as Node3D
+				pp.rotation.x = lerpf(pp.rotation.x, 0.0, delta * 5.0)
 	elif kind == "espiritu":
 		model_root.position.y = sin(_time * 2.2) * 0.12
-		var brazo_izq2: Node3D = model_root.get_node_or_null("brazo_izq") as Node3D
-		var brazo_der2: Node3D = model_root.get_node_or_null("brazo_der") as Node3D
-		if brazo_izq2 != null:
-			brazo_izq2.rotation.x = sin(_time * 1.8) * 0.3 - 0.3
-		if brazo_der2 != null:
-			brazo_der2.rotation.x = sin(_time * 1.8 + PI) * 0.3 - 0.3
+		if _cached_brazos.size() >= 2:
+			(_cached_brazos[0] as Node3D).rotation.x = sin(_time * 1.8) * 0.3 - 0.3
+			(_cached_brazos[1] as Node3D).rotation.x = sin(_time * 1.8 + PI) * 0.3 - 0.3
 	elif kind == "long":
 		var hp_frac: float = get_hp_fraction()
 		var rage: float = 1.0 if hp_frac > 0.35 else 1.5
-		var tail: Node3D = model_root.get_node_or_null("tail") as Node3D
-		if tail != null:
-			tail.rotation.y = sin(_time * 1.4 * rage) * 0.18
-		var neck: Node3D = model_root.get_node_or_null("neck") as Node3D
-		if neck != null:
-			neck.rotation.x = sin(_time * 0.9 * rage) * 0.05
-		# Mandíbula: se abre al rugir/atacar (cooldown recién consumido) y en rage
-		var head_d: Node3D = model_root.get_node_or_null("head") as Node3D
-		if head_d != null:
-			var jaw: Node3D = head_d.get_node_or_null("jaw") as Node3D
-			if jaw != null:
+		if _cached_tail != null:
+			_cached_tail.rotation.y = sin(_time * 1.4 * rage) * 0.18
+		if _cached_neck != null:
+			_cached_neck.rotation.x = sin(_time * 0.9 * rage) * 0.05
+		if _cached_head != null:
+			if _cached_jaw != null:
 				var jaw_open: float = 0.04
 				if _attack_timer > attack_cooldown * 0.7:
 					jaw_open = 0.38
 				elif hp_frac <= 0.35:
 					jaw_open = 0.16 + sin(_time * 2.2) * 0.05
-				jaw.rotation.x = lerpf(jaw.rotation.x, jaw_open, delta * 7.0)
-			# Cabeza: levanta el hocico al rugir
+				_cached_jaw.rotation.x = lerpf(_cached_jaw.rotation.x, jaw_open, delta * 7.0)
 			if _attack_timer > attack_cooldown * 0.7:
-				head_d.rotation.x = lerpf(head_d.rotation.x, deg_to_rad(-10.0), delta * 5.0)
+				_cached_head.rotation.x = lerpf(_cached_head.rotation.x, deg_to_rad(-10.0), delta * 5.0)
 			else:
-				head_d.rotation.x = lerpf(head_d.rotation.x, 0.0, delta * 4.0)
+				_cached_head.rotation.x = lerpf(_cached_head.rotation.x, 0.0, delta * 4.0)
 		if moving:
 			_anim_phase += delta * 5.0 * rage
 			for i: int in 4:

@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbo41hu5en8wf"
-valid=false
+uid="uid://2tfxkdlh8oji"
+path="res://.godot/imported/leather_nor.png-bd8ad9e6487ae3b069a5df6f7bd951d2.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/mud_leaves_nor.exr"
+source_file="res://assets/textures/leather_nor.png"
+dest_files=["res://.godot/imported/leather_nor.png-bd8ad9e6487ae3b069a5df6f7bd951d2.ctex"]
 
 [params]
 

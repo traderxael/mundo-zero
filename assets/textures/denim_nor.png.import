@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crmm6ub3qfvrm"
-valid=false
+uid="uid://c0ytnbmhfxi2n"
+path="res://.godot/imported/denim_nor.png-a3b8dbdd0e019b346b77e7cb5ecde5bb.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/forest_floor_nor.exr"
+source_file="res://assets/textures/denim_nor.png"
+dest_files=["res://.godot/imported/denim_nor.png-a3b8dbdd0e019b346b77e7cb5ecde5bb.ctex"]
 
 [params]
 

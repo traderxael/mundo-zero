@@ -42,6 +42,7 @@ var _materials_label: Label
 var _build_selector: HBoxContainer
 var _build_slot_panels: Dictionary = {}
 var _fortnite_panel: PanelContainer
+var _quality_label: Label
 
 var _player: Node3D
 var _dialogue_active: bool = false
@@ -419,6 +420,8 @@ func _build_fortnite_ui() -> void:
 		slot.add_child(pl)
 		_build_selector.add_child(slot)
 		_build_slot_panels[pid] = slot
+	_quality_label = _label("Calidad: ALTA [F9]", 11, Color(0.55, 0.75, 0.80))
+	fbox.add_child(_quality_label)
 	var build_hint: Label = _label("Click colocar · Click der. desmontar", 11, Color(0.65, 0.75, 0.80))
 	fbox.add_child(build_hint)
 
@@ -434,6 +437,11 @@ func _update_crosshair_layout() -> void:
 		(segs[1] as Control).position = Vector2(28.0 - g, 39.0)
 		(segs[2] as Control).position = Vector2(39.0, 28.0 - g)
 		(segs[3] as Control).position = Vector2(39.0, 40.0 + g)
+
+
+func _on_quality_changed(level_name: String) -> void:
+	if _quality_label != null:
+		_quality_label.text = "Calidad: %s [F9]" % level_name
 
 
 ## Refresca crosshair, ammo, modo y materiales. Llamado por el jugador
@@ -534,6 +542,10 @@ func _connect_signals() -> void:
 	GameSystem.skill_unlocked.connect(_on_skill_unlocked)
 	GameSystem.inventory_changed.connect(_refresh_system_window)
 	GameSystem.materials_changed.connect(refresh_fortnite_ui)
+	if has_node("/root/QualityManager"):
+		var qm: Node = get_node("/root/QualityManager")
+		if qm.has_signal("quality_changed"):
+			qm.connect("quality_changed", Callable(self, "_on_quality_changed"))
 	QuestManager.quest_progress.connect(func(_qid: String, _txt: String) -> void: _refresh_tracker())
 	QuestManager.quest_completed.connect(_on_quest_completed)
 	QuestManager.quest_started.connect(_on_quest_started)
@@ -542,6 +554,13 @@ func _connect_signals() -> void:
 
 
 func _refresh_all() -> void:
+	# Conectar calidad (puede llegar después del primer _ready del manager)
+	if has_node("/root/QualityManager"):
+		var qm2: Node = get_node("/root/QualityManager")
+		if qm2.has_signal("quality_changed") and not qm2.is_connected("quality_changed", Callable(self, "_on_quality_changed")):
+			qm2.connect("quality_changed", Callable(self, "_on_quality_changed"))
+		if qm2.has_method("get_level_name") and _quality_label != null:
+			_quality_label.text = "Calidad: %s [F9]" % String(qm2.call("get_level_name"))
 	_refresh_stats()
 	_refresh_tracker()
 	_refresh_skills()

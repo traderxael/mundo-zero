@@ -19,6 +19,12 @@ var harvest_per_hit: int = 3
 var harvest_total: int = 18
 
 var _time: float = 0.0
+var _dist_check_t: float = 0.0
+var _awake: bool = true
+var _cached_stalk: Node3D
+var _cached_head: Node3D
+var _cached_jaw: Node3D
+var _cached_body: MeshInstance3D
 var _hit_flash: Array = []
 var _bite_timer: float = 0.0
 var _jump_timer: float = 0.0
@@ -393,6 +399,14 @@ func _die(from_position: Vector3) -> void:
 func _process(delta: float) -> void:
 	if _dead:
 		return
+	# Dormir lejos del jugador (chequeo cada 0.5 s, costo despreciable)
+	_dist_check_t -= delta
+	if _dist_check_t <= 0.0:
+		_dist_check_t = 0.5
+		var pl: Node3D = _find_player()
+		_awake = pl == null or global_position.distance_to(pl.global_position) < 45.0
+	if not _awake:
+		return
 	_time += delta
 	match flora_kind:
 		"seta_gigante":
@@ -406,11 +420,21 @@ func _process(delta: float) -> void:
 			_process_slime(delta)
 
 
-func _find_player() -> Node3D:
-	var players: Array[Node] = get_tree().get_nodes_in_group("player")
+static var _player_cache: Node3D
+
+
+static func _cached_player(tree: SceneTree) -> Node3D:
+	if is_instance_valid(_player_cache):
+		return _player_cache
+	var players: Array[Node] = tree.get_nodes_in_group("player")
 	if players.size() > 0:
-		return players[0] as Node3D
+		_player_cache = players[0] as Node3D
+		return _player_cache
 	return null
+
+
+func _find_player() -> Node3D:
+	return _cached_player(get_tree())
 
 
 func _process_carnivorous(delta: float) -> void:

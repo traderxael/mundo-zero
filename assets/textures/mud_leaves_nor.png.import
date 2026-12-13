@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwsq2j4mrlrsh"
-valid=false
+uid="uid://hxaqe72asxxb"
+path="res://.godot/imported/mud_leaves_nor.png-a744727395ca5c04ac05347c83929f87.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/denim_nor.exr"
+source_file="res://assets/textures/mud_leaves_nor.png"
+dest_files=["res://.godot/imported/mud_leaves_nor.png-a744727395ca5c04ac05347c83929f87.ctex"]
 
 [params]
 

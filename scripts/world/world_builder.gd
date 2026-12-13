@@ -1175,6 +1175,7 @@ func _build_volcano() -> void:
 func _build_sky_and_lights() -> void:
 	var world_env: WorldEnvironment = WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
+	world_env.add_to_group("world_environment")
 	var env: Environment = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	# --- Cielo físico Preetham (fotorrealista, usa el sol real de la escena) ---
@@ -1246,6 +1247,7 @@ func _build_sky_and_lights() -> void:
 
 	var sun: DirectionalLight3D = DirectionalLight3D.new()
 	sun.name = "Sun"
+	sun.add_to_group("directional_light")
 	# Sol bajo y cálido para sombras largas y god-ray-ish volumétrico
 	sun.rotation_degrees = Vector3(-48, -42, 0)
 	sun.light_color = Color(1.0, 0.95, 0.86)

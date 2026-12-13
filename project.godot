@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 
 GameSystem="*res://scripts/autoload/game_system.gd"
 QuestManager="*res://scripts/autoload/quest_manager.gd"
+QualityManager="*res://scripts/world/quality_manager.gd"
 
 [display]
 
@@ -164,3 +165,13 @@ build_confirm={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=2048
+textures/default_filters/use_nearest_mipmap_filter=true
+anti_aliasing/quality/msaa_3d=1
+scaling_3d/mode=1
+scaling_3d/scale=0.85
+lights_and_shadows/positional_shadow/atlas_quadrant_2_subdiv=0
+"#OptimizaciÃ³nparaGPUsmodestas(elQualityManagerajustaenruntime):#texturascomprimidas,sombrasconfade,sinpostcostosospordefecto.environment/defaults/default_clear_color"=Color(0.45, 0.62, 0.82, 1)
+lights_and_shadows/directional_shadow/soft_shadow_filter_set_quality=2
+limits/spatial_rid_creation/contracted_memory_pool_size=65536

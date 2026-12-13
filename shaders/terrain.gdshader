@@ -73,6 +73,15 @@ uniform float normal_strength = 1.0;
 
 varying vec3 world_pos;
 varying vec3 world_normal;
+// _terrain_near devuelve sus resultados en esta estructura (Godot no permite
+// variables globales mutables ni asignar ALBEDO/NORMAL fuera de fragment()).
+struct NearResult {
+	vec3 albedo;
+	vec3 normal_view;
+	float rough;
+	float spec;
+	vec3 glow;
+};
 
 struct Layer {
 	vec3 albedo;
@@ -136,10 +145,7 @@ void vertex() {
 	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-void fragment() {
-	vec3 p = world_pos;
-	vec3 n = normalize(world_normal);
-
+NearResult _terrain_near(vec3 p, vec3 n, float path_mask_in, float time_in, mat4 inv_view_in) {
 	float h = p.y;
 	float slope = 1.0 - n.y; // 0 plano, 1 pared
 
@@ -167,7 +173,7 @@ void fragment() {
 	// Camino de tierra (aprox. por red de segmentos vía distancia mínima a polilínea precomputada en código:
 	// aquí se usa un truco: franjas cerca de los centros unidos). Mejor: usar COLOR del vértice como máscara de camino.
 	// El vertex color que escribe world_builder codifica: canal R = peso camino tierra.
-	float path_mask = COLOR.r;
+	float path_mask = path_mask_in;
 
 	float base = 1.0;
 	float remaining = base
@@ -267,10 +273,11 @@ void fragment() {
 
 	albedo *= (1.0 - detail_amt * 0.5);
 
-	// Lava incandescente en grietas: emisión donde la roca volcánica es oscura y el relieve es bajo.
+	// Lava incandescente: se devuelve como "glow" y fragment() lo aplica a EMISSION
+	// (EMISSION no existe dentro de funciones helper en Godot).
 	float lava_mask = f_volc * smoothstep(0.42, 0.12, (l_volc.albedo.r + l_volc.albedo.g) * 0.5);
-	float lava_pulse = 0.75 + 0.25 * sin(TIME * 1.8 + p.x * 0.35 + p.z * 0.3);
-	EMISSION = vec3(1.0, 0.32, 0.05) * lava_mask * lava_pulse * 2.2;
+	float lava_pulse = 0.75 + 0.25 * sin(time_in * 1.8 + p.x * 0.35 + p.z * 0.3);
+	vec3 glow_local = vec3(1.0, 0.32, 0.05) * lava_mask * lava_pulse * 2.2;
 
 	// --- Relieve realista: bump por derivadas en espacio mundo ---
 	// Altura de relieve = luminance ponderada de las capas activas.
@@ -290,10 +297,44 @@ void fragment() {
 	vec3 bumped = bump_normal(p, n, rel_h, 0.85);
 	// Normal en espacio vista para Godot: NORMAL espera tangente local;
 	// transformamos mundo->vista con VIEW_MATRIX inversa y forzamos la base.
-	vec3 view_bumped = normalize((INV_VIEW_MATRIX * vec4(bumped, 0.0)).xyz);
-	NORMAL = view_bumped;
-
-	ALBEDO = albedo;
-	ROUGHNESS = clamp(rough * roughness_master, 0.05, 1.0);
-	SPECULAR = 0.38;
+	NearResult res;
+	res.albedo = albedo;
+	res.normal_view = normalize((inv_view_in * vec4(bumped, 0.0)).xyz);
+	res.rough = clamp(rough * roughness_master, 0.05, 1.0);
+	res.spec = 0.38;
+	res.glow = glow_local;
+	return res;
 }
+
+void fragment() {
+	vec3 p = world_pos;
+	vec3 n = normalize(world_normal);
+
+	// Optimización por distancia a cámara (CAMERA_POSITION_WORLD en fragment):
+	// lejos (>42 m) se usa una mezcla barata de 3 capas sin detalle ni bump.
+	// NOTA: Godot prohíbe 'return' en fragment(); se usa if/else completo.
+	float cam_dist = distance(p, CAMERA_POSITION_WORLD);
+	bool far_mode = cam_dist > 42.0;
+	if (far_mode) {
+		float h_far = p.y;
+		float slope_far = 1.0 - n.y;
+		float w_snow_f = smoothstep(7.5, 11.0, h_far);
+		float w_rock_f = clamp(smoothstep(3.2, 6.5, h_far) + smoothstep(0.18, 0.45, slope_far) * 0.8 - w_snow_f, 0.0, 1.0);
+		float w_grass_f = clamp(1.0 - w_rock_f - w_snow_f, 0.0, 1.0);
+		vec3 alb_far = triplanar_sample(tex_grass_a, p, n, grass_scale) * w_grass_f;
+		alb_far += triplanar_sample(tex_rock, p, n, grass_scale * 0.9) * w_rock_f;
+		alb_far += triplanar_sample(tex_snow, p, n, grass_scale * 0.6) * w_snow_f;
+		ALBEDO = alb_far;
+		ROUGHNESS = 0.95;
+		SPECULAR = 0.30;
+		EMISSION = vec3(0.0);
+	} else {
+		NearResult nr = _terrain_near(p, n, COLOR.r, TIME, INV_VIEW_MATRIX);
+		ALBEDO = nr.albedo;
+		NORMAL = nr.normal_view;
+		ROUGHNESS = nr.rough;
+		SPECULAR = nr.spec;
+		EMISSION = nr.glow;
+	}
+}
+

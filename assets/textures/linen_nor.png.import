@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfoqddeolnv34"
-valid=false
+uid="uid://cp4bjg4j6tmic"
+path="res://.godot/imported/linen_nor.png-7ea0d76cc479abd44d2d6a93a10a9ff0.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/forest_leaves_nor.exr"
+source_file="res://assets/textures/linen_nor.png"
+dest_files=["res://.godot/imported/linen_nor.png-7ea0d76cc479abd44d2d6a93a10a9ff0.ctex"]
 
 [params]
 

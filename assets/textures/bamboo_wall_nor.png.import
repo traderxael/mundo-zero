@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://3tbblprv033j"
-valid=false
+uid="uid://ce3b4evnxhgxp"
+path="res://.godot/imported/bamboo_wall_nor.png-a80aa6827cbe1f24b405a9e22bd6bccd.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/wool_nor.exr"
+source_file="res://assets/textures/bamboo_wall_nor.png"
+dest_files=["res://.godot/imported/bamboo_wall_nor.png-a80aa6827cbe1f24b405a9e22bd6bccd.ctex"]
 
 [params]
 

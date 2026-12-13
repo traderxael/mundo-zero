@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1vldc3qc2qm6"
-valid=false
+uid="uid://cm4gkiduudmv5"
+path="res://.godot/imported/cobble_nor.png-b1b4a01de605c67ae9bcc6b18a75dbbb.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/cotton_nor.exr"
+source_file="res://assets/textures/cobble_nor.png"
+dest_files=["res://.godot/imported/cobble_nor.png-b1b4a01de605c67ae9bcc6b18a75dbbb.ctex"]
 
 [params]
 

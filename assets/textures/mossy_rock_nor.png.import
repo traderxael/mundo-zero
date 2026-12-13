@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0gt8x5tca2l7"
-valid=false
+uid="uid://by8fadu56o6hc"
+path="res://.godot/imported/mossy_rock_nor.png-a722b538ee78e1af48e2ee04c02aa60f.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/volc_rock_nor.exr"
+source_file="res://assets/textures/mossy_rock_nor.png"
+dest_files=["res://.godot/imported/mossy_rock_nor.png-a722b538ee78e1af48e2ee04c02aa60f.ctex"]
 
 [params]
 

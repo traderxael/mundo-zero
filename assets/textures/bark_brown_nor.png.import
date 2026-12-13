@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cahctjx2hyrn8"
-valid=false
+uid="uid://bk8r5oqw4xtku"
+path="res://.godot/imported/bark_brown_nor.png-be3aab1174981ed7e0a4e8c6670e600d.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/leather_nor.exr"
+source_file="res://assets/textures/bark_brown_nor.png"
+dest_files=["res://.godot/imported/bark_brown_nor.png-be3aab1174981ed7e0a4e8c6670e600d.ctex"]
 
 [params]
 

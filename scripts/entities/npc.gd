@@ -18,6 +18,11 @@ var interactable: bool = true
 var model_root: Node3D
 var _time: float = 0.0
 var _base_y: float = 0.0
+# Optimización: referencias cacheadas + animación solo cerca del jugador
+var _cached_humanoid: Node3D
+var _cached_marker: Node3D
+var _far_check_t: float = 0.0
+var _anim_active: bool = true
 
 
 func setup(p_id: String, p_name: String, p_race: String, p_lines: Array, p_pos: Vector3) -> void:
@@ -103,6 +108,7 @@ func _build_visuals() -> void:
 			opts = {"male": true}
 	var humanoid: Node3D = HumanoidReal.build(opts)
 	model_root.add_child(humanoid)
+	_cached_humanoid = humanoid
 	_base_y = 0.0
 	# Nombre flotante
 	_make_name_label()
@@ -150,16 +156,21 @@ func _make_name_label() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# Respiración y leve balanceo; marca bobbing
-	if model_root != null:
-		var humanoid: Node3D = model_root.get_child(0) as Node3D
-		if humanoid != null and humanoid.name == "Humanoid":
-			HumanoidReal.animate_idle(humanoid, _time)
-		var marker: Node = model_root.get_node_or_null("QuestMarker")
-		if marker != null:
-			var m3d: Node3D = marker as Node3D
-			m3d.position.y = 2.15 + sin(_time * 2.4) * 0.05
-			m3d.rotation.y += delta * 1.5
+	# Chequeo de distancia barato (cada 0.5 s): lejos => no anima
+	_far_check_t -= delta
+	if _far_check_t <= 0.0:
+		_far_check_t = 0.5
+		var pp: Node3D = ExoticFlora._cached_player(get_tree())
+		_anim_active = pp == null or global_position.distance_to(pp.global_position) < 38.0
+	if not _anim_active:
+		return
+	if _cached_humanoid != null:
+		HumanoidReal.animate_idle(_cached_humanoid, _time)
+	if _cached_marker == null and model_root != null:
+		_cached_marker = model_root.get_node_or_null("QuestMarker") as Node3D
+	if _cached_marker != null:
+		_cached_marker.position.y = 2.15 + sin(_time * 2.4) * 0.05
+		_cached_marker.rotation.y += delta * 1.5
 
 
 ## Llamado por el sistema de interacción (tecla E) cuando el jugador está cerca.

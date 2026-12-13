@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b66gt83ypf7v"
-valid=false
+uid="uid://5hsasdanpwh"
+path="res://.godot/imported/bark_willow_nor.png-97a5ae09fd797756284fea09af1ee837.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
-source_file="res://assets/textures/desert_sand_nor.exr"
+source_file="res://assets/textures/bark_willow_nor.png"
+dest_files=["res://.godot/imported/bark_willow_nor.png-97a5ae09fd797756284fea09af1ee837.ctex"]
 
 [params]
 
