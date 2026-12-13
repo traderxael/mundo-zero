@@ -1,0 +1,20 @@
+# Godot 4+ specific ignores
+.godot/
+.mono/
+android/
+/*.tmp
+*.tmp
+
+# Exported builds
+/export/
+
+# OS / IDE noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Dumps de trabajo de la API de Poly Haven (no son parte del juego)
+assets/textures/raw/
